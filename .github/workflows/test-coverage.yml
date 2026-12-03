@@ -11,10 +11,10 @@ jobs:
       with:
         packages: python3-pip gdal-bin openmpi-bin libopenmpi-dev libblas-dev liblapack-dev libatlas-base-dev gfortran libproj-dev
         version: 1.0
-    - name: Set up Python 3.12.9
+    - name: Set up Python 3.12
       uses: actions/setup-python@v5
       with:
-        python-version: 3.12.9
+        python-version: 3.12
         cache: pip
     - name: Install dependencies
       run: |
