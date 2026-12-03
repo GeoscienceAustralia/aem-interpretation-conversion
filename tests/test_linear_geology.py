@@ -239,7 +239,7 @@ class TestBuildPolygonGmt:
         return_value="/usr/bin/ogr2ogr",
     )
     @patch("aemworkflow.linear_geology.run_command")
-    def test_groups_consecutive_points_by_selected_column(
+    def test_groups_consecutive_points_by_column_seven(
         self,
         mock_run_command,
         mock_get_ogr_path,
@@ -254,17 +254,17 @@ class TestBuildPolygonGmt:
 
         intermediate_gmt.write_text(
             "# @VGMT1.0 @GPOINT\n"
-            "# @Nlinenum|flib|unit\n"
-            "# @Tinteger|integer|string\n"
+            "# @Nlinenum|flib|a|b|c|d|unit\n"
+            "# @Tinteger|integer|string|string|string|string|string\n"
             "# FEATURE_DATA\n"
             ">\n"
-            "# @D100|1|A\n"
+            "# @D100|1|x|x|x|x|A\n"
             "149.0 -35.0\n"
             ">\n"
-            "# @D100|2|A\n"
+            "# @D100|2|x|x|x|x|A\n"
             "149.1 -35.1\n"
             ">\n"
-            "# @D100|3|B\n"
+            "# @D100|3|x|x|x|x|B\n"
             "149.2 -35.2\n",
             encoding="utf-8",
         )
@@ -272,7 +272,6 @@ class TestBuildPolygonGmt:
         linear_geology.build_polygon_gmt(
             str(joined_shp),
             str(output_gmt),
-            column_index=3,
             logger_session=mock_logger,
         )
 
@@ -289,18 +288,18 @@ class TestBuildPolygonGmt:
         assert output_gmt.read_text(encoding="utf-8") == (
             "# @VGMT1.0 @GPOLYGON\n"
             "# @NId\n"
-            "# @Nlinenum|flib|unit\n"
-            "# @Tinteger|integer|string\n"
+            "# @Nlinenum|flib|a|b|c|d|unit\n"
+            "# @Tinteger|integer|string|string|string|string|string\n"
             "# FEATURE_DATA\n"
             ">\n"
-            "# @D100|1|A\n"
+            "# @D100|1|x|x|x|x|A\n"
             "# @P\n"
             "2 0\n"
             "2 20\n"
             "1 20\n"
             "1 0\n"
             ">\n"
-            "# @D100|3|B\n"
+            "# @D100|3|x|x|x|x|B\n"
             "# @P\n"
             "3 0\n"
             "3 20\n"
@@ -336,7 +335,6 @@ class TestBuildPolygonGmt:
         linear_geology.build_polygon_gmt(
             str(joined_shp),
             str(output_gmt),
-            column_index=3,
             logger_session=mock_logger,
         )
 
@@ -382,7 +380,7 @@ class TestRunLinearGeology:
         result = linear_geology.run_linear_geology(
             str(tmp_path),
             str(tmp_path / "output"),
-            entries=[("geology", 3)],
+            entries=["geology"],
             logger_session=mock_logger,
         )
 
@@ -401,7 +399,7 @@ class TestRunLinearGeology:
         result = linear_geology.run_linear_geology(
             str(tmp_path),
             str(tmp_path / "output"),
-            entries=[("geology", 3)],
+            entries=["geology"],
             logger_session=mock_logger,
         )
 
@@ -458,7 +456,7 @@ class TestRunLinearGeology:
         result = linear_geology.run_linear_geology(
             str(input_dir),
             str(output_dir),
-            entries=[("geology", 3)],
+            entries=["geology"],
             logger_session=mock_logger,
         )
 
@@ -490,7 +488,6 @@ class TestRunLinearGeology:
         mock_build_polygon_gmt.assert_called_once_with(
             str(joined_dir / "flight_101_new.shp"),
             str(polygon_dir / "flight_101_geology_pl.gmt"),
-            3,
             logger_session=mock_logger,
         )
 
@@ -529,7 +526,7 @@ class TestRunLinearGeology:
         result = linear_geology.run_linear_geology(
             str(input_dir),
             str(output_dir),
-            entries=[("missing_geology", 4)],
+            entries=["missing_geology"],
             logger_session=mock_logger,
         )
 
