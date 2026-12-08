@@ -122,11 +122,11 @@ def export(input_directory, output_directory, boundary_filename, split_filename,
 @cli.command()
 @click.option("--i", "input_directory", type=click.Path(exists=True), required=True)
 @click.option("--o", "output_directory", type=click.Path(), required=True)
-@click.option("--map-data", "entries", type=(str, int), multiple=True, required=True, metavar="STEM COLUMN",
-              help=("Map shapefile stem and one-based joined-attribute column number."))
+@click.option("--map-data", "entries", type=str, multiple=True, required=True, metavar="STEM",
+              help=("Map shapefile stem to process"))
 def linear_geology(input_directory, output_directory, entries):
     try:
-        run_linear_geology(input_directory, output_directory, entries)
+        run_linear_geology(input_directory, output_directory, list(entries))
         click.echo("Completed linear geology processing")
     except Exception as e:
         click.echo(f"Error: {e}", err=True)
