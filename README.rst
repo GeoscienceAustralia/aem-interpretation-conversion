@@ -274,11 +274,9 @@ Linear Geology
 
 .. code-block:: bash
 
-    aemworkflow linear_geology --i "{input_directory}" --o "{output_directory}" --map-data {Shapefile1 stem} {Column index} --map-data {Shapefile2 stem} {Column index} ...
+    aemworkflow linear_geology --i "{input_directory}" --o "{output_directory}" --map-data {Shapefile1 stem} --map-data {Shapefile2 stem} ...
 
-The ``--map-data`` option requires two values:
-1. **Shapefile stem** (without the ``.shp`` extension)
-2. **Column number** used to group the joined geology attributes
+The ``--map-data`` option requires the **shapefile stem** without the ``.shp`` extension. The option can be supplied multiple times to process multiple map datasets.
 
 **Parameter examples:**
 
@@ -287,7 +285,7 @@ Argument                      Required       Default         Options            
 ============================= ============== =============== ================================================ =============================================
 input directory               Yes            None                                                             A non zipped folder containing required files
 output directory              Yes            None
-map data entries              Yes            None            multiple --map-data <stem> <column>              Shapefile name without .shp and column number
+map data entries              Yes            None            multiple --map-data <stem>                       Shapefile name without .shp 
 ============================= ============== =============== ================================================ =============================================           
 
 

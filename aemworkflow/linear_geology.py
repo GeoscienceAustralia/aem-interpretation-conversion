@@ -1,11 +1,12 @@
 import os
 from pathlib import Path
-from typing import List, Tuple
 
 import geopandas as gpd
 from loguru import logger
 
 from aemworkflow.utilities import get_ogr_path, run_command
+
+COLUMN_INDEX = 7
 
 
 def path_to_point_gmt(path_file: str, output_gmt: str, logger_session=logger) -> None:
@@ -67,12 +68,12 @@ def spatial_join(point_shp_dir: str, polygon_shp: str, output_dir: str,
         logger_session.info(f"Spatial join written: {new_filename}")
 
 
-def build_polygon_gmt(joined_shp: str, output_gmt: str, column_index: int,
-                      logger_session=logger) -> None:
+def build_polygon_gmt(joined_shp: str, output_gmt: str, logger_session=logger) -> None:
     """
     Translate lin_geology_5p_clm.awk: group consecutive points by the value at
     column_index and write 5-point rectangular polygons (height=20 image units).
     """
+    column_index = COLUMN_INDEX
     logger_session.info(f"Building polygon GMT: {Path(joined_shp).name}, col={column_index}")
 
     stem = Path(joined_shp).stem
@@ -150,7 +151,7 @@ def find_map_data_dir(input_directory: str) -> str:
 
 
 def run_linear_geology(input_directory: str, output_directory: str,
-                       entries: List[Tuple[str, int]],
+                       entries: list[str],
                        logger_session=logger) -> bool:
     """
     Run the full linear geology pipeline.
@@ -158,7 +159,7 @@ def run_linear_geology(input_directory: str, output_directory: str,
     Args:
         input_directory: contains *.path.txt and map_data/ folder
         output_directory: root output dir; results go under lin_geo/
-        entries: list of (shapefile_stem, column_index) from the UI selection
+        entries: list of shapefile_stem from the UI selection
     """
     try:
         map_data_dir = find_map_data_dir(input_directory)
@@ -185,13 +186,13 @@ def run_linear_geology(input_directory: str, output_directory: str,
             path_gmt_to_shp(gmt_out, shp_out, logger_session=logger_session)
 
         # Stage 2 + 3: per selected map dataset
-        for map_stem, col_idx in entries:
+        for map_stem in entries:
             polygon_shp = os.path.join(map_data_dir, f"{map_stem}.shp")
             if not Path(polygon_shp).is_file():
                 logger_session.warning(f"Map shapefile not found, skipping: {map_stem}.shp")
                 continue
 
-            logger_session.info(f"Processing map dataset: {map_stem} (column {col_idx})")
+            logger_session.info(f"Processing map dataset: {map_stem} (column {COLUMN_INDEX})")
 
             joined_dir = os.path.join(lin_geo_root, map_stem, "joined")
             poly_dir = os.path.join(lin_geo_root, map_stem, "polygons")
@@ -204,8 +205,7 @@ def run_linear_geology(input_directory: str, output_directory: str,
                 nm = joined_shp.stem.replace("_new", "")
                 poly_gmt = os.path.join(poly_dir, f"{nm}_{map_stem}_pl.gmt")
                 poly_shp = os.path.join(poly_dir, f"{nm}_{map_stem}.shp")
-                build_polygon_gmt(str(joined_shp), poly_gmt, col_idx,
-                                  logger_session=logger_session)
+                build_polygon_gmt(str(joined_shp), poly_gmt, logger_session=logger_session)
                 run_command([get_ogr_path(), "-f", "ESRI Shapefile", poly_shp, poly_gmt])
                 logger_session.info(f"Polygon shapefile written: {Path(poly_shp).name}")
 
